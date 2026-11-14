@@ -31,6 +31,22 @@
 	});
 </script>
 
+<svelte:head>
+	<!-- Social card for the marketing pages only. It lives here, not in app.html,
+	     so share links (/d/<key>) unfurl as plain text instead of advertising the
+	     homepage. og:title/og:description are set per route, og:url in the root
+	     layout. The image URL must be absolute — unfurlers do not resolve
+	     relative paths. Regenerate it from src/lib/assets/og-image.source.html. -->
+	<meta property="og:image" content="https://codesfer.io/og.png" />
+	<meta property="og:image:width" content="1200" />
+	<meta property="og:image:height" content="630" />
+	<meta
+		property="og:image:alt"
+		content="Codesfer — share code snippets securely from your terminal"
+	/>
+	<meta name="twitter:card" content="summary_large_image" />
+</svelte:head>
+
 <div class="flex min-h-screen flex-col">
 	<!-- Header -->
 	<header class="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-sm">
