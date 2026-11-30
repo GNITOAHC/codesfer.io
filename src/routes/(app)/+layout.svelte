@@ -70,10 +70,6 @@
 					</Button>
 				{/each}
 				<div class="mx-2 h-4 w-px bg-border"></div>
-				<Button variant="ghost" size="sm" href="https://github.com/GNITOAHC/codesfer" class="gap-2">
-					<Github class="h-4 w-4" />
-					GitHub
-				</Button>
 				<Button variant="ghost" size="sm" href={resolve('/dashboard')} class="gap-2">
 					<LayoutDashboard class="h-4 w-4" />
 					Dashboard
@@ -95,6 +91,9 @@
 				>
 					<Link class="h-4 w-4" />
 					Shorten
+				</Button>
+				<Button variant="ghost" size="sm" href="https://github.com/GNITOAHC/codesfer">
+					<Github class="h-4 w-4" />
 				</Button>
 				<Button variant="ghost" size="sm" onclick={() => theme.toggle()} aria-label="Toggle theme">
 					{#if $theme === 'dark'}
