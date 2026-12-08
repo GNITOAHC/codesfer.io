@@ -58,7 +58,9 @@ export interface ObjectInfo {
 	created_at: number;
 	protected: boolean;
 	access_scope: AccessScope;
+	// Written by `codesfer push`: `tree` (file paths) and optional `desc`.
 	metadata?: Record<string, unknown>;
+	expires_at?: number; // unix seconds; 0/absent = never (anonymous uploads expire)
 }
 
 // Client-side requests go through the same-origin /api proxy, which attaches

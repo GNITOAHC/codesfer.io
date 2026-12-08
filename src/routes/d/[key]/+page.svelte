@@ -17,7 +17,11 @@
 				? '🔒 Sign-in required · Shared via Codesfer'
 				: '🔒 Password protected · Shared via Codesfer'
 	);
-	const tree = $derived((data.info?.metadata?.tree as string[] | undefined) ?? []);
+	// Same fields `codesfer inspect` prints (internal/cli/inspect.go).
+	const desc = $derived(
+		typeof data.info?.metadata?.desc === 'string' ? data.info.metadata.desc.trim() : ''
+	);
+	const treeLines = $derived(renderTree(data.info?.metadata?.tree));
 	const downloadUrl = $derived(
 		data.info ? objectDownloadUrl(data.info, data.key, data.password) : ''
 	);
@@ -32,6 +36,34 @@
 
 	function formatDate(unixSeconds: number): string {
 		return new Date(unixSeconds * 1000).toLocaleString();
+	}
+
+	// Mirrors the CLI's printTree: flat "a/b/c" paths → sorted ├──/└── lines,
+	// directories suffixed with "/".
+	function renderTree(raw: unknown): string[] {
+		if (!Array.isArray(raw)) return [];
+		type Node = Map<string, Node>;
+		const root: Node = new Map();
+		for (const p of raw) {
+			if (typeof p !== 'string') continue;
+			let cur = root;
+			for (const part of p.split('/').filter(Boolean)) {
+				if (!cur.has(part)) cur.set(part, new Map());
+				cur = cur.get(part)!;
+			}
+		}
+		const lines: string[] = [];
+		const walk = (node: Node, prefix: string) => {
+			const names = [...node.keys()].sort();
+			names.forEach((name, i) => {
+				const last = i === names.length - 1;
+				const child = node.get(name)!;
+				lines.push(prefix + (last ? '└── ' : '├── ') + name + (child.size ? '/' : ''));
+				walk(child, prefix + (last ? '    ' : '│   '));
+			});
+		};
+		walk(root, '');
+		return lines;
 	}
 </script>
 
@@ -59,7 +91,7 @@
 	</header>
 
 	<main class="container mx-auto flex flex-1 items-center justify-center px-4 py-16">
-		<Card.Root class="w-full max-w-sm">
+		<Card.Root class="w-full max-w-md">
 			{#if data.info}
 				<Card.Header>
 					<Card.Title class="flex items-center gap-2">
@@ -75,17 +107,20 @@
 					</Card.Title>
 					<Card.Description>
 						Shared by {data.info.owner} · {formatDate(data.info.created_at)}
+						{#if data.info.expires_at}
+							<br />Expires {formatDate(data.info.expires_at)}
+						{/if}
 					</Card.Description>
 				</Card.Header>
 				<Card.Content class="flex flex-col gap-4">
-					{#if tree.length > 0}
-						<ul
-							class="max-h-40 overflow-y-auto rounded-md border border-border px-3 py-2 font-mono text-xs text-muted-foreground"
-						>
-							{#each tree as file (file)}
-								<li class="truncate">{file}</li>
-							{/each}
-						</ul>
+					{#if desc}
+						<p class="text-sm wrap-break-word whitespace-pre-line">{desc}</p>
+					{/if}
+					{#if treeLines.length > 0}
+						<pre
+							class="max-h-60 overflow-auto rounded-md border border-border px-3 py-2 font-mono text-xs leading-relaxed text-muted-foreground">{treeLines.join(
+								'\n'
+							)}</pre>
 					{/if}
 					<Button href={downloadUrl} class="gap-2">
 						<Download class="h-4 w-4" />
