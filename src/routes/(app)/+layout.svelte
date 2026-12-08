@@ -57,7 +57,7 @@
 			</a>
 
 			<!-- Desktop Navigation -->
-			<nav class="hidden items-center gap-1 md:flex">
+			<nav class="hidden items-center gap-1 lg:flex">
 				{#each navLinks as link}
 					<Button
 						variant={page.url.pathname.startsWith(link.href) ? 'secondary' : 'ghost'}
@@ -105,7 +105,7 @@
 			</nav>
 
 			<!-- Mobile Menu Button -->
-			<div class="flex items-center gap-1 md:hidden">
+			<div class="flex items-center gap-1 lg:hidden">
 				<Button variant="ghost" size="sm" onclick={() => theme.toggle()} aria-label="Toggle theme">
 					{#if $theme === 'dark'}
 						<Sun class="h-5 w-5" />
